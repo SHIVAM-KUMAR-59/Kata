@@ -1,0 +1,21 @@
+{
+  "name": "event-ticket-booking-system",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.11.2",
+  "engines": { "node": ">=22.12.0", "pnpm": ">=10.0.0" },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @event-booking/backend --filter @event-booking/frontend dev",
+    "build": "pnpm -r build",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1", "eslint": "^9.39.1", "eslint-config-prettier": "^10.1.8",
+    "globals": "^16.5.0", "prettier": "^3.7.4", "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1"
+  }
+}
