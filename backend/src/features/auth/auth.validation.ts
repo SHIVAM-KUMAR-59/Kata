@@ -1,0 +1,19 @@
+import { z } from 'zod';
+
+const email = z.string().trim().toLowerCase().pipe(z.email());
+
+// Unknown keys (e.g. `role`) are stripped by zod, which blocks self-promotion to admin.
+export const registerSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  email,
+  // bcrypt only uses the first 72 bytes, so cap the length
+  password: z.string().min(8).max(72),
+});
+
+export const loginSchema = z.object({
+  email,
+  password: z.string().min(1),
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
