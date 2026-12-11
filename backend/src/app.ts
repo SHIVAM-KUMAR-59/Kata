@@ -1,13 +1,16 @@
 import express, { type Application } from 'express';
+import cors from 'cors';
 import { healthRouter } from './features/health/health.routes.js';
 import { errorHandler } from './lib/error-handler.js';
 import { authRouter } from './features/auth/auth.routes.js';
 import { notFound } from './lib/not-found.js';
 import { eventsRouter } from './features/events/events.routes.js';
 import { bookingsRouter } from './features/bookings/bookings.routes.js';
+import { env } from './config/env.js';
 
 export const app: Application = express();
 app.disable('x-powered-by');
+app.use(cors({ origin: [env.CORS_ORIGIN] }));
 app.use(express.json());
 
 app.use('/api/health', healthRouter);
