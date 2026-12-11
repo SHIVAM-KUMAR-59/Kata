@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
-import type { Role } from '../generated/prisma/enums.js';
+import type { Role, BookingStatus } from '../generated/prisma/enums.js';
 import { prisma } from '../lib/prisma.js';
 
 /** Inserts a user directly and returns it with a valid bearer token. */
@@ -27,5 +27,16 @@ export function makeEvent(overrides: Partial<Parameters<typeof prisma.event.crea
       seatsAvailable: 100,
       ...overrides,
     },
+  });
+}
+
+/** Inserts a booking directly (does not touch seats). */
+export function makeBooking(
+  userId: string,
+  eventId: string,
+  overrides: { tickets?: number; totalPrice?: number; status?: BookingStatus; bookedAt?: Date } = {},
+) {
+  return prisma.booking.create({
+    data: { userId, eventId, tickets: 2, totalPrice: 1000, ...overrides },
   });
 }
