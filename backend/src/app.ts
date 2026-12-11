@@ -3,6 +3,7 @@ import { healthRouter } from './features/health/health.routes.js';
 import { errorHandler } from './lib/error-handler.js';
 import { authRouter } from './features/auth/auth.routes.js';
 import { notFound } from './lib/not-found.js';
+import { eventsRouter } from './features/events/events.routes.js';
 
 export const app: Application = express();
 app.disable('x-powered-by');
@@ -10,6 +11,7 @@ app.use(express.json());
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/events', eventsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
