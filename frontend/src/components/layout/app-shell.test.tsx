@@ -1,21 +1,34 @@
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { AppShell } from './app-shell.js';
+import { loadSession } from '../../lib/session-storage.js';
+import { renderApp, signIn } from '../../test/render-app.js';
 
- describe('AppShell', () => {
-  it('renders a shared header and its child route', () => {
-    render(
-      <MemoryRouter>
-        <Routes>
-          <Route element={<AppShell />}>
-            <Route path="/" element={<p>Route content</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    );
+describe('AppShell navigation', () => {
+  it('offers sign in and get started when signed out', () => {
+    renderApp('/login');
 
-    expect(screen.getByRole('link', { name: 'Event Ticket Booking' })).toBeTruthy();
-    expect(screen.getByText('Route content')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/register');
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+  });
+
+  it('shows the user and the navigation links when signed in', async () => {
+    signIn();
+    renderApp('/');
+
+    expect(await screen.findByRole('link', { name: 'Events' })).toHaveAttribute('href', '/');
+    expect(screen.getByText('Asha Rao')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument();
+  });
+
+  it('signs out and returns to the login page', async () => {
+    signIn();
+    const { user } = renderApp('/');
+
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+    expect(screen.getByText(/signed out/i)).toBeInTheDocument();
+    expect(loadSession()).toBeNull();
   });
 });

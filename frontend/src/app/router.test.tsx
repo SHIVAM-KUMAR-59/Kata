@@ -1,16 +1,25 @@
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { HomePage } from '../pages/home-page.js';
+import { renderApp, signIn } from '../test/render-app.js';
 
-describe('HomePage', () => {
-  it('renders the initial application shell content', () => {
-    render(
-      <MemoryRouter>
-        <HomePage />
-      </MemoryRouter>,
-    );
+describe('routing', () => {
+  it('sends signed-out visitors from a protected page to the login page', async () => {
+    renderApp('/');
 
-    expect(screen.getByRole('heading', { name: /your event platform starts here/i })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+  });
+
+  it('sends signed-in visitors away from the register page', async () => {
+    signIn();
+    renderApp('/register');
+
+    expect(await screen.findByRole('heading', { name: /welcome, asha/i })).toBeInTheDocument();
+  });
+
+  it('shows a not found page with a way back for unknown URLs', () => {
+    renderApp('/definitely-not-a-page');
+
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /back to home/i })).toHaveAttribute('href', '/');
   });
 });
