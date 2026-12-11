@@ -8,6 +8,7 @@ import {
   searchEventsController,
   updateEventController,
 } from './events.controller.js';
+import { bookTicketsController } from '../bookings/bookings.controller.js';
 
 export const eventsRouter: Router = Router();
 
@@ -18,3 +19,4 @@ eventsRouter.post('/', requireAdmin, asyncHandler(createEventController));
 eventsRouter.get('/search', asyncHandler(searchEventsController));
 eventsRouter.put('/:id', requireAdmin, asyncHandler(updateEventController));
 eventsRouter.delete('/:id', requireAdmin, asyncHandler(deleteEventController));
+eventsRouter.post('/:id/book', asyncHandler(bookTicketsController));
