@@ -61,3 +61,9 @@ export const searchEventsSchema = z
   });
 
 export type SearchEventsInput = z.infer<typeof searchEventsSchema>;
+
+export const MAX_SEATS_PER_ADDITION = 10_000;
+
+export const addSeatsSchema = z.object({
+  seats: z.number().int().min(1).max(MAX_SEATS_PER_ADDITION),
+});

@@ -55,3 +55,59 @@ export async function bookTickets(userId: string, eventId: string, tickets: numb
     return toBookingDto(booking);
   });
 }
+
+/** The caller's bookings, newest first, each with a short event summary and a `canCancel` flag. */
+export async function listMyBookings(userId: string) {
+  const now = new Date();
+  const bookings = await prisma.booking.findMany({
+    where: { userId },
+    include: { event: true },
+    orderBy: { bookedAt: 'desc' },
+  });
+
+  return bookings.map((booking) => ({
+    ...toBookingDto(booking),
+    event: {
+      id: booking.event.id,
+      code: booking.event.code,
+      name: booking.event.name,
+      venue: booking.event.venue,
+      category: booking.event.category,
+      startsAt: booking.event.startsAt,
+    },
+    canCancel: booking.status === 'CONFIRMED' && booking.event.startsAt > now,
+  }));
+}
+
+/**
+ * Cancels the caller's own booking and returns its tickets to the event.
+ * The status flip is a conditional UPDATE inside the transaction, so concurrent
+ * cancels cannot both succeed and the seats are returned exactly once.
+ */
+export async function cancelBooking(userId: string, bookingId: string): Promise<BookingDto> {
+  return prisma.$transaction(async (tx) => {
+    const now = new Date();
+    const booking = await tx.booking.findUnique({ where: { id: bookingId }, include: { event: true } });
+
+    if (!booking) throw new HttpError(404, 'Booking not found');
+    if (booking.userId !== userId) throw new HttpError(403, 'You can only cancel your own bookings');
+    if (booking.status === 'CANCELLED') throw new HttpError(409, 'Booking is already cancelled');
+    if (booking.event.startsAt <= now) {
+      throw new HttpError(400, 'Cannot cancel a booking after the event has started');
+    }
+
+    const claimed = await tx.booking.updateMany({
+      where: { id: bookingId, status: 'CONFIRMED' },
+      data: { status: 'CANCELLED', cancelledAt: now },
+    });
+    // Another request cancelled it between our read and this update.
+    if (claimed.count === 0) throw new HttpError(409, 'Booking is already cancelled');
+
+    await tx.event.update({
+      where: { id: booking.eventId },
+      data: { seatsAvailable: { increment: booking.tickets } },
+    });
+
+    return toBookingDto(await tx.booking.findUniqueOrThrow({ where: { id: bookingId } }));
+  });
+}

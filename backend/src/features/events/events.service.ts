@@ -92,3 +92,17 @@ export async function deleteEvent(id: string): Promise<void> {
     throw error;
   }
 }
+
+/** Atomically adds seats, so it cannot overwrite seats a concurrent booking just took. */
+export async function addSeats(id: string, seats: number): Promise<EventDto> {
+  try {
+    const event = await prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+    });
+    return toEventDto(event);
+  } catch (error) {
+    if (prismaErrorCode(error) === 'P2025') throw new HttpError(404, 'Event not found');
+    throw error;
+  }
+}

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { asyncHandler } from '../../lib/async-handler.js';
 import { authenticate, requireAdmin } from '../auth/auth.middleware.js';
 import {
+  addSeatsController,
   createEventController,
   deleteEventController,
   listEventsController,
@@ -20,3 +21,4 @@ eventsRouter.get('/search', asyncHandler(searchEventsController));
 eventsRouter.put('/:id', requireAdmin, asyncHandler(updateEventController));
 eventsRouter.delete('/:id', requireAdmin, asyncHandler(deleteEventController));
 eventsRouter.post('/:id/book', asyncHandler(bookTicketsController));
+eventsRouter.post('/:id/add-seats', requireAdmin, asyncHandler(addSeatsController));
