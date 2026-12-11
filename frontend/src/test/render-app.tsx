@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
 import type { AuthUser } from '../api/types.js';
-import { Providers } from '../app/providers.js';
+import { Providers } from '../app/Providers.js';
 import { routes } from '../app/routes.js';
 import { saveSession } from '../lib/session-storage.js';
 

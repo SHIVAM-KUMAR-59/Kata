@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { ErrorScreen } from './error-screen.js';
+import { ErrorScreen } from './ErrorScreen';
 
 describe('ErrorScreen', () => {
   it('shows the title and message and retries on click', async () => {

@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { api } from '../../api/client.js';
-import { Providers } from '../../app/providers.js';
+import { Providers } from '../../app/Providers.js';
 import { jsonResponse, mockFetch } from '../../test/fetch-mock.js';
 import { signIn } from '../../test/render-app.js';
-import { useAuth } from './auth-context.js';
+import { useAuth } from './auth-context';
 
 function Probe() {
   const { user } = useAuth();

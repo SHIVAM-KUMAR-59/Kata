@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateLogin, validateRegister } from './auth-validation.js';
+import { validateLogin, validateRegister } from './auth-validation';
 
 describe('validateLogin', () => {
   it('accepts valid input', () => {

@@ -1,14 +1,19 @@
+import { useAuth } from '../features/auth/auth-context.js';
+import { firstName } from '../lib/format.js';
+
 export function HomePage() {
+  const { user } = useAuth();
+  if (!user) return null;
+
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-      <p className="text-sm font-medium uppercase tracking-widest text-indigo-600">Welcome</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
-        Your event platform starts here.
-      </h1>
-      <p className="mt-3 max-w-2xl leading-7 text-slate-600">
-        The application foundation is ready. Event discovery and ticket booking will be added in
-        later development.
-      </p>
+    <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
+      <div className="animate-fade-up rounded-3xl border border-white/10 bg-white/[0.04] p-8 backdrop-blur-xl sm:p-12">
+        <p className="text-sm font-medium text-violet-300">Dashboard</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{`Welcome, ${firstName(user.name)}`}</h1>
+        <p className="mt-3 max-w-xl text-slate-400">
+          You are signed in as {user.email}. Upcoming events will appear here in the next step.
+        </p>
+      </div>
     </section>
   );
 }
