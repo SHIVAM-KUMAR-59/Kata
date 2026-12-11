@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { app } from './app.js';
+import { env } from './config/env.js';
 
 describe('app-level error handling', () => {
   it('returns 400 for a malformed JSON body', async () => {
@@ -19,4 +20,23 @@ describe('app-level error handling', () => {
     expect(res.status).toBe(404);
     expect(res.body.error.message).toBeTruthy();
   });
+});
+
+it('allows the configured frontend origin via CORS', async () => {
+  const res = await request(app)
+    .options('/api/events')
+    .set('Origin', env.CORS_ORIGIN)
+    .set('Access-Control-Request-Method', 'GET')
+    .set('Access-Control-Request-Headers', 'authorization,content-type');
+
+  expect(res.headers['access-control-allow-origin']).toBe(env.CORS_ORIGIN);
+});
+
+it('does not allow other origins', async () => {
+  const res = await request(app)
+    .options('/api/events')
+    .set('Origin', 'https://evil.example')
+    .set('Access-Control-Request-Method', 'GET');
+
+  expect(res.headers['access-control-allow-origin']).toBeUndefined();
 });
