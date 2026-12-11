@@ -4,7 +4,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { env } from '../../config/env.js';
 import { errorHandler } from '../../lib/error-handler.js';
-import { authenticate, requireAdmin } from './auth.middleware.test.js';
+import { authenticate, requireAdmin } from './auth.middleware.js';
 
 // A tiny app that exercises the middleware in isolation.
 const testApp = express();

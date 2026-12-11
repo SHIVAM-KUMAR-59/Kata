@@ -62,3 +62,17 @@ export async function loginUser(input: LoginInput): Promise<{ token: string; use
   }
   return { token: signToken(user), user: toPublicUser(user) };
 }
+
+/**
+ * Creates an ADMIN, or promotes an existing user to ADMIN.
+ * An existing user's password is never changed, so re-running the seed is safe.
+ */
+export async function ensureAdmin(input: RegisterInput): Promise<PublicUser> {
+  const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
+  const user = await prisma.user.upsert({
+    where: { email: input.email },
+    create: { name: input.name, email: input.email, passwordHash, role: 'ADMIN' },
+    update: { role: 'ADMIN' },
+  });
+  return toPublicUser(user);
+}
