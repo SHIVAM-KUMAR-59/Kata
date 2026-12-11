@@ -1,8 +1,8 @@
-import type { Event } from '../../generated/prisma/client.js';
+import type { Event, Prisma } from '../../generated/prisma/client.js';
 import { HttpError } from '../../lib/http-error.js';
 import { prisma } from '../../lib/prisma.js';
 import { prismaErrorCode } from '../../lib/prisma-errors.js';
-import type { CreateEventInput, UpdateEventInput } from './events.validation.js';
+import type { CreateEventInput, UpdateEventInput, SearchEventsInput } from './events.validation.js';
 
 /** Public shape of an event. Converts the Decimal price to a plain number. */
 export function toEventDto(event: Event) {
@@ -30,13 +30,36 @@ export async function createEvent(input: CreateEventInput): Promise<EventDto> {
   }
 }
 
-/** Events that have not started yet, soonest first. */
-export async function listUpcomingEvents(): Promise<EventDto[]> {
-  const events = await prisma.event.findMany({
-    where: { startsAt: { gt: new Date() } },
-    orderBy: { startsAt: 'asc' },
-  });
+/** Upcoming events matching every supplied filter, soonest first. */
+export async function searchUpcomingEvents(filters: SearchEventsInput): Promise<EventDto[]> {
+  const { name, venue, category, from, to, minPrice, maxPrice } = filters;
+
+  const where: Prisma.EventWhereInput = {
+    startsAt: {
+      gt: new Date(), // search never returns events that have started
+      ...(from ? { gte: from } : {}),
+      ...(to ? { lte: to } : {}),
+    },
+    ...(name ? { name: { contains: name, mode: 'insensitive' } } : {}),
+    ...(venue ? { venue: { contains: venue, mode: 'insensitive' } } : {}),
+    ...(category ? { category: { equals: category, mode: 'insensitive' } } : {}),
+    ...(minPrice !== undefined || maxPrice !== undefined
+      ? {
+          price: {
+            ...(minPrice !== undefined ? { gte: minPrice } : {}),
+            ...(maxPrice !== undefined ? { lte: maxPrice } : {}),
+          },
+        }
+      : {}),
+  };
+
+  const events = await prisma.event.findMany({ where, orderBy: { startsAt: 'asc' } });
   return events.map(toEventDto);
+}
+
+/** Events that have not started yet, soonest first. */
+export function listUpcomingEvents(): Promise<EventDto[]> {
+  return searchUpcomingEvents({});
 }
 
 export async function updateEvent(id: string, input: UpdateEventInput): Promise<EventDto> {

@@ -30,3 +30,34 @@ export const idParamSchema = z.object({ id: z.string().min(1) });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+/** `YYYY-MM-DD` or a full ISO datetime. A date-only value covers the start or end of that UTC day. */
+const queryDate = (boundary: 'start' | 'end') =>
+  z.union([z.iso.date(), z.iso.datetime({ offset: true })]).transform((value) => {
+    if (value.length > 10) return new Date(value);
+    return new Date(`${value}T${boundary === 'start' ? '00:00:00.000' : '23:59:59.999'}Z`);
+  });
+
+const searchText = z.string().trim().min(1).max(150);
+const searchPrice = z.string().trim().min(1).transform(Number).pipe(z.number().min(0));
+
+export const searchEventsSchema = z
+  .object({
+    name: searchText.optional(),
+    venue: searchText.optional(),
+    category: searchText.optional(),
+    from: queryDate('start').optional(),
+    to: queryDate('end').optional(),
+    minPrice: searchPrice.optional(),
+    maxPrice: searchPrice.optional(),
+  })
+  .refine(
+    (q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice,
+    { message: 'must not be greater than maxPrice', path: ['minPrice'] },
+  )
+  .refine((q) => !q.from || !q.to || q.from.getTime() <= q.to.getTime(), {
+    message: 'must not be after "to"',
+    path: ['from'],
+  });
+
+export type SearchEventsInput = z.infer<typeof searchEventsSchema>;

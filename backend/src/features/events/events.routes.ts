@@ -5,6 +5,7 @@ import {
   createEventController,
   deleteEventController,
   listEventsController,
+  searchEventsController,
   updateEventController,
 } from './events.controller.js';
 
@@ -14,5 +15,6 @@ eventsRouter.use(authenticate); // every events route is protected
 
 eventsRouter.get('/', asyncHandler(listEventsController));
 eventsRouter.post('/', requireAdmin, asyncHandler(createEventController));
+eventsRouter.get('/search', asyncHandler(searchEventsController));
 eventsRouter.put('/:id', requireAdmin, asyncHandler(updateEventController));
 eventsRouter.delete('/:id', requireAdmin, asyncHandler(deleteEventController));

@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { parseOrThrow } from '../../lib/validate.js';
-import { createEvent, deleteEvent, listUpcomingEvents, updateEvent } from './events.service.js';
-import { createEventSchema, idParamSchema, updateEventSchema } from './events.validation.js';
+import { createEvent, deleteEvent, listUpcomingEvents, updateEvent, searchUpcomingEvents } from './events.service.js';
+import { createEventSchema, idParamSchema, updateEventSchema, searchEventsSchema } from './events.validation.js';
 
 export async function createEventController(request: Request, response: Response): Promise<void> {
   const event = await createEvent(parseOrThrow(createEventSchema, request.body));
@@ -22,4 +22,9 @@ export async function deleteEventController(request: Request, response: Response
   const { id } = parseOrThrow(idParamSchema, request.params);
   await deleteEvent(id);
   response.status(204).send();
+}
+
+export async function searchEventsController(request: Request, response: Response): Promise<void> {
+  const filters = parseOrThrow(searchEventsSchema, request.query);
+  response.status(200).json({ events: await searchUpcomingEvents(filters) });
 }
