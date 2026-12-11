@@ -15,9 +15,9 @@ const TOAST_DURATION_MS = 5000;
 const MAX_VISIBLE_TOASTS = 4;
 
 const kindStyles: Record<ToastKind, { icon: typeof Info; accent: string }> = {
-  success: { icon: CircleCheck, accent: 'border-emerald-400/25 text-emerald-300' },
+  success: { icon: CircleCheck, accent: 'border-white/20 text-white' },
   error: { icon: CircleAlert, accent: 'border-rose-400/30 text-rose-300' },
-  info: { icon: Info, accent: 'border-sky-400/25 text-sky-300' },
+  info: { icon: Info, accent: 'border-white/10 text-neutral-300' },
 };
 
 function ToastCard({ toast, onDismiss }: { toast: ToastData; onDismiss: (id: number) => void }) {

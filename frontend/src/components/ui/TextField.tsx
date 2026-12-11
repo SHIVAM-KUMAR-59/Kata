@@ -33,7 +33,7 @@ export function TextField({ label, error, hint, type = 'text', ...rest }: TextFi
             isPassword && 'pr-11',
             error
               ? 'border-rose-400/60 focus:border-rose-400 focus:ring-rose-500/15'
-              : 'border-white/10 focus:border-violet-400/70 focus:ring-violet-500/15',
+              : 'border-white/10 focus:border-white/50 focus:ring-white/10',
           )}
           {...rest}
         />

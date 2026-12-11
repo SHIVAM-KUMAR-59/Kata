@@ -29,7 +29,7 @@ export function AppShell() {
       <header className="sticky top-0 z-40 border-b border-white/5 bg-ink-950/60 backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link to="/" className="group flex items-center gap-2.5 rounded-xl py-1 pr-2 transition active:scale-95">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-linear-to-br from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/30 transition group-hover:rotate-6 group-hover:shadow-violet-500/50">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-ink-950 shadow-lg shadow-white/10 transition group-hover:rotate-6 group-hover:shadow-white/25">
               <Ticket className="h-5 w-5" aria-hidden />
             </span>
             <span className="text-lg font-semibold tracking-tight">Encore</span>
@@ -53,13 +53,13 @@ export function AppShell() {
                 <div className="ml-1 flex items-center gap-2">
                   <span
                     aria-hidden
-                    className="grid h-8 w-8 place-items-center rounded-full bg-linear-to-br from-violet-500 to-fuchsia-500 text-xs font-semibold"
+                    className="grid h-8 w-8 place-items-center rounded-full bg-white text-xs font-semibold text-ink-950"
                   >
                     {user.name.trim().charAt(0).toUpperCase()}
                   </span>
                   <span className="hidden max-w-[10rem] truncate text-sm text-slate-300 sm:inline">{user.name}</span>
                   {user.role === 'ADMIN' && (
-                    <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-200">
+                    <span className="rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
                       Admin
                     </span>
                   )}
