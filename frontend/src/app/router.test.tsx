@@ -28,4 +28,10 @@ describe('routing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });
+
+  it('sends signed-out visitors from the admin area to the login page', async () => {
+    renderApp('/admin/events');
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+  });
 });

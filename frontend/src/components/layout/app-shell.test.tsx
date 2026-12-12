@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { loadSession } from '../../lib/session-storage.js';
-import { renderApp, signIn } from '../../test/render-app.js';
+import { renderApp, signIn, testAdmin } from '../../test/render-app.js';
 
 describe('AppShell navigation', () => {
   it('offers sign in and get started when signed out', () => {
@@ -31,5 +31,20 @@ describe('AppShell navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
     expect(screen.getByText(/signed out/i)).toBeInTheDocument();
     expect(loadSession()).toBeNull();
+  });
+
+  it('shows Manage events to admins', async () => {
+    signIn(testAdmin);
+    renderApp('/');
+
+    expect(await screen.findByRole('link', { name: 'Manage events' })).toHaveAttribute('href', '/admin/events');
+  });
+
+  it('hides Manage events from regular users', async () => {
+    signIn();
+    renderApp('/');
+
+    await screen.findByRole('link', { name: 'My bookings' });
+    expect(screen.queryByRole('link', { name: 'Manage events' })).not.toBeInTheDocument();
   });
 });
