@@ -485,7 +485,7 @@ request → app.ts → router → authenticate / requireAdmin → asyncHandler
 - **Security.**
   - Passwords are hashed with bcrypt, and an unknown email still triggers a hash comparison to avoid timing leaks.
   - JWTs are verified with the algorithm pinned to HS256, and the payload is checked.
-  - The token carries the role and is not re-checked against the database on each request, so a demoted user keeps their role until the token expires (default 1 hour).
+  - The account is looked up on every request, so deleted users get 401 and role changes apply immediately.
 - **Error handling.** Services throw `HttpError`. Prisma errors are mapped to HTTP codes in services. Anything unexpected becomes a generic 500 and is logged.
 
 ## Troubleshooting

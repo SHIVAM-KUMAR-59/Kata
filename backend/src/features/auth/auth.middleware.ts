@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { env } from '../../config/env.js';
 import type { Role } from '../../generated/prisma/enums.js';
 import { HttpError } from '../../lib/http-error.js';
+import { prisma } from '../../lib/prisma.js';
 
 export interface AuthUser {
   id: string;
@@ -18,27 +19,33 @@ declare global {
   }
 }
 
-function isRole(value: unknown): value is Role {
-  return value === 'USER' || value === 'ADMIN';
-}
-
-/** Requires a valid `Authorization: Bearer <jwt>` header and sets `request.user`. */
-export function authenticate(request: Request, _response: Response, next: NextFunction): void {
+/**
+ * Requires a valid `Authorization: Bearer <jwt>` header and sets `request.user`.
+ * The token proves who is calling, but the account is loaded on every request, so a deleted
+ * user is refused and a changed role takes effect immediately.
+ */
+export async function authenticate(request: Request, _response: Response, next: NextFunction): Promise<void> {
   const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
   if (scheme !== 'Bearer' || !token) {
     throw new HttpError(401, 'Authentication required');
   }
 
+  let userId: string;
   try {
     // Pin the algorithm so tokens using "none" or a different algorithm are rejected.
     const payload = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
-    if (typeof payload === 'string' || typeof payload.sub !== 'string' || !isRole(payload['role'])) {
+    if (typeof payload === 'string' || typeof payload.sub !== 'string') {
       throw new Error('Unexpected token payload');
     }
-    request.user = { id: payload.sub, role: payload['role'] };
+    userId = payload.sub;
   } catch {
     throw new HttpError(401, 'Invalid or expired token');
   }
+
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, role: true } });
+  if (!user) throw new HttpError(401, 'This account no longer exists');
+
+  request.user = { id: user.id, role: user.role };
   next();
 }
 

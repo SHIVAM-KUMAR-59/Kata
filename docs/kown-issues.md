@@ -9,7 +9,7 @@ Issues identified during the final review. They are intentional scope limits for
 | ISSUE-001 | An event that has ever had a booking can never be deleted | Backend rules, admin UI | Medium | Open, fix planned for production |
 | ISSUE-002 | The admin list shows only upcoming events | Backend API, admin UI | Medium | Open, fix planned for production |
 | ISSUE-003 | Session token is stored in `localStorage` | Frontend security | Medium | Open |
-| ISSUE-004 | Tokens cannot be revoked and the role is not re-checked | Backend security | Medium | Open |
+| ISSUE-004 | okens cannot be revoked before they expire | Backend security | Medium | Open |
 | ISSUE-005 | No rate limiting on login and registration | Backend security | Medium | Open |
 | ISSUE-006 | Lists are not paginated | Backend API, frontend | Low | Open |
 | ISSUE-007 | One allowed CORS origin | Backend config | Low | Open |
@@ -57,9 +57,9 @@ Issues identified during the final review. They are intentional scope limits for
 
 A cross-site scripting bug could read the token. **Fix:** issue the token in an `httpOnly`, `Secure`, `SameSite` cookie, add CSRF protection, and a strict Content-Security-Policy. The API client would stop handling tokens at all.
 
-## ISSUE-004: Tokens cannot be revoked and the role is not re-checked
+## ISSUE-004: Tokens cannot be revoked before they expire
 
-The JWT carries the role and is trusted until it expires (default 1 hour), so a demoted or deleted user keeps access for up to an hour, and a stolen token cannot be cancelled. **Fix:** short-lived access tokens (about 15 minutes) with rotating refresh tokens stored server-side, plus a per-user token version that is bumped on role change or logout so old tokens stop working.
+The API loads the account on every request, so deleted users are refused and role changes apply immediately. A token that belongs to a still-valid account cannot be cancelled before it expires (default 1 hour), so a stolen token works until then. Fix: short-lived access tokens (about 15 minutes) with rotating refresh tokens stored server-side, and a per-user token version bumped on logout or password change.
 
 ## ISSUE-005: No rate limiting on login and registration
 

@@ -98,8 +98,8 @@ Each app has its own README with details: [backend/README.md](backend/README.md)
 pnpm install
 
 # 2. Create two databases: one for development, one for tests
-createdb ticketbooking
-createdb ticketbooking_test
+createdb event_booking
+createdb event_booking_test
 
 # 3. Create the environment files, then edit them (see the table below)
 cp backend/.env.example backend/.env
@@ -123,8 +123,8 @@ pnpm dev
 | Service | Default URL |
 |---|---|
 | Web app | http://localhost:5173 |
-| API | http://localhost:3000/api (check `PORT` in `backend/.env`) |
-| Health check | http://localhost:3000/api/health |
+| API | http://localhost:8000/api (check `PORT` in `backend/.env`) |
+| Health check | http://localhost:8000/api/health |
 
 ### Environment variables
 
@@ -221,7 +221,7 @@ pnpm --filter ./frontend test
 - **Atomic seat changes.** Booking decrements seats with one conditional `UPDATE` (enough seats and event not started) inside a transaction with the booking insert. Cancelling flips the status with a conditional update first, so seats come back exactly once.
 - **Money.** `Decimal(10,2)` for prices, `Decimal(15,2)` for booking totals, and Decimal arithmetic in the service. The frontend computes totals in whole cents.
 - **Admins are seeded, not self-registered.** Registration always creates a `USER`, and a `role` in the request body is ignored.
-- **Stateless JWT.** The role is stored in the token and is not re-checked on each request, so a demoted user keeps their role until the token expires (default 1 hour).
+- **Tokens prove identity, the database decides access.** The account is loaded on every request, so a deleted user is refused and a role change applies at once. Tokens cannot be revoked before they expire (default 1 hour).
 - **Upcoming events only.** The list and search endpoints return events that have not started. Booking and cancelling are also blocked once an event starts.
 - **The API is permissive, the admin form is careful.** The API accepts any valid start time (the brief only forbids *booking* past events), and the admin form warns about past dates to prevent typos.
 - **Per-order ticket limit.** The web app offers 1 to 10 tickets per order for a sensible checkout. The API itself only requires a whole number up to the seats available.
@@ -259,7 +259,7 @@ I was transparent about AI use throughout: every commit made with AI help carrie
 - **Frontend.** Claude drafted the design system (monochrome theme), the toast system, the modal with focus handling, and the pages. I tested every flow in the browser and sent back anything that looked or behaved wrong. The colour theme change came from my feedback.
 - **Debugging.** I pasted failing output (a TypeScript overload error, ESLint picking up an editor-generated folder, failing tests) and Claude diagnosed the cause.
 - **Documentation.** Claude drafted the READMEs and the issue write-ups, and I checked the commands against the repository.
-- **My own work:** **[Fill in, for example: creating the repository, setting up the databases, running every test and manual check, reviewing and approving each change, deciding what to keep, committing, taking screenshots.]**
+- **My own work:** creating the repository, setting up the databases, running every test and manual check, reviewing and approving each change, deciding what to keep, committing, making required architectural decisions, taking screenshots.
 
 ### Where the AI got things wrong (and how it was caught)
 
@@ -270,13 +270,8 @@ I was transparent about AI use throughout: every commit made with AI help carrie
 | CORS was configured with a single string origin, which sends the allow header to every caller | A test written for "other origins are rejected" failed | Switched to an allow-list array |
 | Login and register tests assumed no further requests, and broke once the dashboard fetched data | Two tests failed after the dashboard was added | Responses are now routed by URL |
 | The booking dialog waited for the list to refresh and could flash "Sold out" after booking the last seats | Found while designing the cancel dialog | Dialogs close at once and refresh in the background (with a test) |
-| Two rules that go beyond the brief were added: a 10-ticket cap in the API, and rejecting events created with a past start time | A line-by-line review of the brief during the final polish step | The cap was removed from the API (kept as a UI convenience), and the API now accepts past start times while still refusing to book them. See [docs/requirements-checklist.md](docs/requirements-checklist.md) |
-
-### Reflection
-
-**[Rewrite this in your own words before submitting. A starting point:]**
-
-Working test-first with an AI assistant made me faster and kept the code honest: the tests were the specification, so I never had to trust generated code on faith. The assistant was strongest at boilerplate, edge-case lists and spotting the failure modes of concurrent updates. It was weakest where the brief was ambiguous, where it sometimes added rules of its own, and in exact details such as counts and library types. I learned to treat its output as a draft from a fast but fallible colleague: run it, read it, and check it against the requirements.
+| Two rules that go beyond the brief were added: a 10-ticket cap in the API, and rejecting events created with a past start time | A line-by-line review of the brief during the final polish step | The cap was removed from the API (kept as a UI convenience), and the API now accepts past start times while still refusing to book them. |
+| The auth middleware trusted the token without checking the account existed, so a token for a deleted user caused a foreign key error and a 500 on booking | I hit it in the browser after my dev database was reset | The middleware now loads the user on every request, with tests |
 
 ## Further reading
 
