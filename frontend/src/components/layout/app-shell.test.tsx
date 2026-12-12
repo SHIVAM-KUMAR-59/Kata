@@ -19,6 +19,7 @@ describe('AppShell navigation', () => {
     expect(await screen.findByRole('link', { name: 'Events' })).toHaveAttribute('href', '/');
     expect(screen.getByText('Asha Rao')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'My bookings' })).toHaveAttribute('href', '/bookings');
   });
 
   it('signs out and returns to the login page', async () => {

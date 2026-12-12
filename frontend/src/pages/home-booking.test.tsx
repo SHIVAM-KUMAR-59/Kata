@@ -310,4 +310,33 @@ describe('booking dialog', () => {
     expect(screen.getByText(/your session has expired/i)).toBeInTheDocument();
     expect(screen.queryByText('Invalid or expired token')).not.toBeInTheDocument();
   });
+
+  it('closes as soon as the booking succeeds, without waiting for the list to refresh', async () => {
+    let booked = false;
+    let releaseRefresh!: (response: Response) => void;
+    mockFetch((_url, init) => {
+      if (init.method === 'POST') {
+        booked = true;
+        return bookingResponse(1);
+      }
+      if (booked) {
+        return new Promise<Response>((resolve) => {
+          releaseRefresh = resolve;
+        });
+      }
+      return jsonResponse({ events: [makeEvent({ seatsAvailable: 1 })] });
+    });
+    const { user } = renderApp('/');
+    const dialog = await openDialog(user);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm booking' }));
+
+    expect(await screen.findByText(/booked 1 ticket for rock night/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.queryByRole('heading', { name: 'Sold out' })).not.toBeInTheDocument();
+
+    await waitFor(() => expect(releaseRefresh).toBeTypeOf('function'));
+    releaseRefresh(jsonResponse({ events: [makeEvent({ seatsAvailable: 0 })] }));
+    expect(await screen.findByRole('button', { name: 'Sold out' })).toBeDisabled();
+  });
 });

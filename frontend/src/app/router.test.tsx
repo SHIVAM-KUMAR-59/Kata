@@ -22,4 +22,10 @@ describe('routing', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /back to home/i })).toHaveAttribute('href', '/');
   });
+
+  it('sends signed-out visitors from My bookings to the login page', async () => {
+    renderApp('/bookings');
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+  });
 });

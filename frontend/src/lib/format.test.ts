@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capitalize, firstName, formatPrice } from './format.js';
+import { capitalize, firstName, formatDateTime, formatPrice } from './format.js';
 
 describe('formatPrice', () => {
   it('shows Free for zero', () => {
@@ -30,5 +30,11 @@ describe('firstName', () => {
   it('returns the first word of a name', () => {
     expect(firstName('Asha Rao')).toBe('Asha');
     expect(firstName('  Asha  ')).toBe('Asha');
+  });
+});
+
+describe('formatDateTime', () => {
+  it('shows a readable date and time including the year', () => {
+    expect(formatDateTime('2027-03-15T19:30:00.000Z')).toMatch(/2027/);
   });
 });
