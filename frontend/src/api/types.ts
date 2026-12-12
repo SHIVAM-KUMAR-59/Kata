@@ -46,3 +46,13 @@ export interface BookingRecord {
   bookedAt: string;
   cancelledAt: string | null;
 }
+
+/** The parts of an event shown on a booking. */
+export type EventSummary = Pick<EventItem, 'id' | 'code' | 'name' | 'venue' | 'category' | 'startsAt'>;
+
+/** A booking as returned by GET /bookings/me. */
+export interface BookingSummary extends BookingRecord {
+  event: EventSummary;
+  /** Computed by the server: confirmed and the event has not started. */
+  canCancel: boolean;
+}

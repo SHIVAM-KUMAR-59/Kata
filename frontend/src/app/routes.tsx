@@ -6,6 +6,7 @@ import { HomePage } from '../pages/home-page.js';
 import { LoginPage } from '../pages/login-page.js';
 import { NotFoundPage } from '../pages/not-found-page.js';
 import { RegisterPage } from '../pages/register-page.js';
+import { BookingsPage } from '../pages/bookings-page.js';
 
 /** Kept separate from the router so tests can mount the same routes in a memory router. */
 export const routes: RouteObject[] = [
@@ -19,6 +20,13 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/login', element: <LoginPage /> },
           { path: '/register', element: <RegisterPage /> },
+        ],
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          { path: '/bookings', element: <BookingsPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

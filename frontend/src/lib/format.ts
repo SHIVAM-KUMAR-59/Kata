@@ -25,3 +25,10 @@ export function formatEventDate(iso: string): string {
   const date = new Date(iso);
   return `${dateFormat.format(date)} · ${timeFormat.format(date)}`;
 }
+
+const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+/** e.g. "15 Mar 2027, 7:30 pm" in the viewer's own locale and time zone. */
+export function formatDateTime(iso: string): string {
+  return dateTimeFormat.format(new Date(iso));
+}

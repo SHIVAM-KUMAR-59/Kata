@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canCancelBooking, getBookingDisplayStatus } from './booking-status.js';
+import { canCancelBooking, getBookingDisplayStatus } from './booking-status';
 
 const NOW = Date.parse('2027-03-01T12:00:00Z');
 const upcoming = '2027-03-02T12:00:00Z';

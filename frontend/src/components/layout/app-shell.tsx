@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { LogOut, Ticket } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../features/auth/auth-context.js';
@@ -6,6 +7,23 @@ import { useToast } from '../toast/ToastContext.js';
 import { ButtonLink } from '../ui/Button-link.js';
 import { Button } from '../ui/Button.js';
 import { AmbientBackground } from './AmbientBackground.js';
+
+function NavItem({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <NavLink
+      to={to}
+      end
+      className={({ isActive }) =>
+        cx(
+          'rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition active:scale-95',
+          isActive ? 'bg-white/10 text-white' : 'text-neutral-400 hover:bg-white/5 hover:text-white',
+        )
+      }
+    >
+      {children}
+    </NavLink>
+  );
+}
 
 export function AppShell() {
   const { user, signOut } = useAuth();
@@ -28,28 +46,18 @@ export function AppShell() {
 
       <header className="sticky top-0 z-40 border-b border-white/5 bg-ink-950/60 backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link to="/" className="group flex items-center gap-2.5 rounded-xl py-1 pr-2 transition active:scale-95">
+          <Link to="/" aria-label="Encore, home" className="group flex items-center gap-2.5 rounded-xl py-1 pr-2 transition active:scale-95">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-ink-950 shadow-lg shadow-white/10 transition group-hover:rotate-6 group-hover:shadow-white/25">
               <Ticket className="h-5 w-5" aria-hidden />
             </span>
-            <span className="text-lg font-semibold tracking-tight">Encore</span>
+            <span className="text-lg font-semibold tracking-tight max-[420px]:hidden">Encore</span>
           </Link>
 
           <nav aria-label="Main" className="flex items-center gap-1.5 sm:gap-2">
             {user ? (
               <>
-                <NavLink
-                  to="/"
-                  end
-                  className={({ isActive }) =>
-                    cx(
-                      'rounded-lg px-3 py-2 text-sm font-medium transition active:scale-95',
-                      isActive ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5 hover:text-white',
-                    )
-                  }
-                >
-                  Events
-                </NavLink>
+                <NavItem to="/">Events</NavItem>
+                <NavItem to="/bookings">My bookings</NavItem>
                 <div className="ml-1 flex items-center gap-2">
                   <span
                     aria-hidden
