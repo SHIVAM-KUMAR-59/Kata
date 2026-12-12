@@ -34,4 +34,16 @@ describe('routing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });
+
+  it('titles the login page', () => {
+    renderApp('/login');
+
+    expect(document.title).toBe('Sign in · Encore');
+  });
+
+  it('titles the not-found page', () => {
+    renderApp('/definitely-not-a-page');
+
+    expect(document.title).toBe('Page not found · Encore');
+  });
 });
