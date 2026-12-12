@@ -4,6 +4,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router-dom';
 import type { AuthUser } from '../api/types.js';
 import { Providers } from '../app/Providers.js';
 import { routes } from '../app/routes.js';
+import { createQueryClient } from '../lib/query-client.js';
 import { saveSession } from '../lib/session-storage.js';
 
 export const testUser: AuthUser = {
@@ -27,12 +28,12 @@ export function signIn(user: AuthUser = testUser): void {
   saveSession({ token: 'test-token', user });
 }
 
-/** Renders the whole app (providers, shell and routes) at `initialPath`. */
+/** Renders the whole app (providers, shell and routes) at `initialPath`. Automatic retries are off. */
 export function renderApp(initialPath = '/') {
   const router = createMemoryRouter(routes, { initialEntries: [initialPath] });
   const user = userEvent.setup();
   render(
-    <Providers>
+    <Providers queryClient={createQueryClient(false)}>
       <RouterProvider router={router} />
     </Providers>,
   );

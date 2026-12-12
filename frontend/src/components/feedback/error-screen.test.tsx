@@ -21,4 +21,12 @@ describe('ErrorScreen', () => {
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
+
+  it('disables the retry button and marks it busy while retrying', () => {
+    render(<ErrorScreen {...{ message: 'Still failing', onRetry: () => undefined, retrying: true }} />);
+
+    const button = screen.getByRole('button', { name: 'Try again' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+  });
 });
