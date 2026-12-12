@@ -173,4 +173,14 @@ describe('POST /api/events/:id/book', () => {
     expect(res.status).toBe(400);
     expect(await seatsOf(created.body.event.id)).toBe(10);
   });
+
+  it('returns 401 instead of a server error when the account behind the token no longer exists', async () => {
+    const event = await makeEvent({ seatsAvailable: 10 });
+    await prisma.user.delete({ where: { id: user.user.id } });
+
+    const res = await book(event.id, { tickets: 1 });
+
+    expect(res.status).toBe(401);
+    expect(await seatsOf(event.id)).toBe(10);
+  });
 });
