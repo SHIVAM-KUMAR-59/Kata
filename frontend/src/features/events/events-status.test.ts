@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canBook, getEventStatus, LOW_SEATS_THRESHOLD } from './event-status.js';
+import { canBook, getEventStatus, LOW_SEATS_THRESHOLD } from './events-status.js';
 
 const NOW = Date.parse('2027-03-01T12:00:00Z');
 const inFuture = '2027-03-02T12:00:00Z';

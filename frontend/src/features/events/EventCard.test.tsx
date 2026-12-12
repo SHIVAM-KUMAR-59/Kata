@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { EventItem } from '../../api/types.js';
-import { EventCard } from './event-card.js';
+import { EventCard } from './EventCard.js';
 
 const NOW = Date.parse('2027-03-01T12:00:00Z');
 

@@ -7,7 +7,8 @@ interface ErrorScreenProps {
   message: string;
   onRetry?: (() => void) | undefined;
   retryLabel?: string;
-  /** Fill the whole viewport (for crashes) instead of just the content area. */
+  /** Shows the retry button as busy while a retry is in flight. */
+  retrying?: boolean | undefined;
   fullPage?: boolean;
 }
 
@@ -17,6 +18,7 @@ export function ErrorScreen({
   message,
   onRetry,
   retryLabel = 'Try again',
+  retrying = false,
   fullPage = false,
 }: ErrorScreenProps) {
   return (
@@ -33,7 +35,13 @@ export function ErrorScreen({
       <h2 className="mt-5 text-lg font-semibold">{title}</h2>
       <p className="mt-1.5 max-w-sm text-sm text-slate-400">{message}</p>
       {onRetry && (
-        <Button className="mt-6" variant="secondary" onClick={onRetry} icon={<RotateCw className="h-4 w-4" aria-hidden />}>
+        <Button
+          className="mt-6"
+          variant="secondary"
+          onClick={onRetry}
+          loading={retrying}
+          icon={<RotateCw className="h-4 w-4" aria-hidden />}
+        >
           {retryLabel}
         </Button>
       )}

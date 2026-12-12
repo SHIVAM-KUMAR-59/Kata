@@ -20,3 +20,15 @@ export interface RegisterInput {
   email: string;
   password: string;
 }
+
+export interface EventItem {
+  id: string;
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  /** ISO 8601 timestamp */
+  startsAt: string;
+  price: number;
+  seatsAvailable: number;
+}
