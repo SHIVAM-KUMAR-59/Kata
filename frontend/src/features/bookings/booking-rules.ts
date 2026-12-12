@@ -1,4 +1,4 @@
-/** Same limit as the API (MAX_TICKETS_PER_BOOKING in the backend). */
+/** Checkout convenience limit for the web app. The API itself only requires "no more than the seats available". */
 export const MAX_TICKETS_PER_BOOKING = 10;
 
 /** The most tickets one booking can take given the seats left (0 when sold out). */

@@ -9,8 +9,10 @@ import { validateLogin } from '../features/auth/auth-validation.js';
 import { getErrorMessage } from '../lib/errors.js';
 import { firstName } from '../lib/format.js';
 import { useForm } from '../lib/use-form.js';
+import { useDocumentTitle } from '../hooks/use-document-title.js';
 
 export function LoginPage() {
+  useDocumentTitle('Sign in');
   const { signIn } = useAuth();
   const toast = useToast();
   const form = useForm({ email: '', password: '' }, validateLogin);

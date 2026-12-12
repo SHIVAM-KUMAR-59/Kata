@@ -8,8 +8,10 @@ import { useAuth } from '../features/auth/auth-context.js';
 import { validateRegister } from '../features/auth/auth-validation.js';
 import { getErrorMessage } from '../lib/errors.js';
 import { useForm } from '../lib/use-form.js';
+import { useDocumentTitle } from '../hooks/use-document-title.js';
 
 export function RegisterPage() {
+  useDocumentTitle('Create account');
   const { register } = useAuth();
   const toast = useToast();
   const form = useForm({ name: '', email: '', password: '' }, validateRegister);

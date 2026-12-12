@@ -16,6 +16,7 @@ import { getErrorMessage } from '../lib/errors.js';
 import { firstName } from '../lib/format.js';
 import type { EventItem } from '../api/types.js';
 import { BookDialog } from '../features/bookings/BookDialog.js';
+import { useDocumentTitle } from '../hooks/use-document-title.js';
 
 export function HomePage() {
   const { user } = useAuth();
@@ -37,6 +38,7 @@ export function HomePage() {
     if (isRefetchError) toast.error(`Could not refresh events. ${getErrorMessage(error)}`);
   }, [isRefetchError, errorUpdatedAt, error, toast]);
 
+  useDocumentTitle('Events');
   if (!user) return null;
 
   let content;

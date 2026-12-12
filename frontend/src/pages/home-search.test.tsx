@@ -1,24 +1,8 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { EventItem } from '../api/types.js';
 import { jsonResponse, mockFetch } from '../test/fetch-mock.js';
 import { renderApp, signIn } from '../test/render-app.js';
-
-const DAY = 86_400_000;
-
-function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
-  return {
-    id: 'e1',
-    code: 'ROCK-1',
-    name: 'Rock Night',
-    venue: 'City Arena',
-    category: 'concert',
-    startsAt: new Date(Date.now() + 7 * DAY).toISOString(),
-    price: 1499.5,
-    seatsAvailable: 120,
-    ...overrides,
-  };
-}
+import { makeEvent } from '../test/factories.js';
 
 const rock = makeEvent();
 const jazz = makeEvent({ id: 'e2', code: 'JAZZ-1', name: 'Jazz Evening', venue: 'Blue Room', price: 800 });

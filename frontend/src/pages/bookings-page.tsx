@@ -12,8 +12,10 @@ import { CancelBookingDialog } from '../features/bookings/CancelBookingDialog.js
 import { useBookings } from '../features/bookings/use-bookings.js';
 import { useNow } from '../hooks/use-now.js';
 import { getErrorMessage } from '../lib/errors.js';
+import { useDocumentTitle } from '../hooks/use-document-title.js';
 
 export function BookingsPage() {
+  useDocumentTitle('My bookings');
   const toast = useToast();
   const now = useNow();
   const { data, error, isError, isFetching, isRefetchError, errorUpdatedAt, refetch } = useBookings();

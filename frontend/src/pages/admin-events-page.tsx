@@ -14,10 +14,12 @@ import { EMPTY_FILTERS } from '../features/events/events-filter.js';
 import { useEvents } from '../features/events/use-events.js';
 import { useNow } from '../hooks/use-now.js';
 import { getErrorMessage } from '../lib/errors.js';
+import { useDocumentTitle } from '../hooks/use-document-title.js';
 
 type DialogState = { kind: 'create' } | { kind: 'edit' | 'delete' | 'seats'; event: EventItem };
 
 export function AdminEventsPage() {
+  useDocumentTitle('Manage events');
   const toast = useToast();
   const now = useNow();
   // The same query as the dashboard, so both pages share one cache.
