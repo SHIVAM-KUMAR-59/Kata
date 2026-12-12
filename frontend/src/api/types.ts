@@ -32,3 +32,17 @@ export interface EventItem {
   price: number;
   seatsAvailable: number;
 }
+
+export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
+
+export interface BookingRecord {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPrice: number;
+  status: BookingStatus;
+  /** ISO 8601 timestamps */
+  bookedAt: string;
+  cancelledAt: string | null;
+}

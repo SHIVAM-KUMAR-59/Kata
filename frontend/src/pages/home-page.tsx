@@ -1,5 +1,5 @@
 import { CalendarX, RefreshCw, SearchX } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { EmptyState } from '../components/feedback/EmptyState.js';
 import { ErrorScreen } from '../components/feedback/ErrorScreen.js';
 import { useToast } from '../components/toast/ToastContext.js';
@@ -14,6 +14,8 @@ import { useNow } from '../hooks/use-now.js';
 import { cx } from '../lib/cx.js';
 import { getErrorMessage } from '../lib/errors.js';
 import { firstName } from '../lib/format.js';
+import type { EventItem } from '../api/types.js';
+import { BookDialog } from '../features/bookings/BookDialog.js';
 
 export function HomePage() {
   const { user } = useAuth();
@@ -22,6 +24,10 @@ export function HomePage() {
   const filters = useEventFilters();
   const events = useEvents(filters.applied, filters.canSearch);
   const { data, error, isError, isFetching, isPlaceholderData, isRefetchError, errorUpdatedAt, refetch } = events;
+
+  const [selected, setSelected] = useState<EventItem | null>(null);
+  // The event being booked as of the latest refresh. Missing means it started, was deleted or no longer matches.
+  const liveSelected = selected ? data?.find((event) => event.id === selected.id) : undefined;
 
   // True while a new search loads and the previous results are still on screen.
   const searching = isFetching && isPlaceholderData;
@@ -65,7 +71,7 @@ export function HomePage() {
                   now={now}
                   index={index}
                   // Placeholder until the booking dialog is built in the next step.
-                  onBook={(selected) => toast.info(`Booking for ${selected.name} opens in the next update.`)}
+                  onBook={setSelected}
                 />
               </div>
             </li>
@@ -141,6 +147,16 @@ export function HomePage() {
       >
         {content}
       </div>
+
+      {selected && (
+        <BookDialog
+          key={selected.id}
+          event={liveSelected ?? selected}
+          removed={data !== undefined && liveSelected === undefined}
+          now={now}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </section>
   );
 }

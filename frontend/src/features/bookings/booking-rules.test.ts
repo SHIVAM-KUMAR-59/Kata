@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateTotal, clampTickets, MAX_TICKETS_PER_BOOKING } from './booking-rules.js';
+import { calculateTotal, clampTickets, MAX_TICKETS_PER_BOOKING } from './booking-rules';
 
 describe('calculateTotal', () => {
   it('multiplies the price by the number of tickets', () => {
