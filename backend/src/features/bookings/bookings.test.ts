@@ -77,7 +77,7 @@ describe('POST /api/events/:id/book', () => {
     ['negative tickets', { tickets: -2 }],
     ['fractional tickets', { tickets: 1.5 }],
     ['tickets as a string', { tickets: '2' }],
-    ['more than the per-booking limit', { tickets: 11 }],
+    ['an absurdly large ticket count', { tickets: 1_000_001 }],
     ['a missing tickets field', {}],
   ])('rejects %s with 400 and leaves seats unchanged', async (_label, body) => {
     const event = await makeEvent({ seatsAvailable: 50 });
@@ -131,5 +131,46 @@ describe('POST /api/events/:id/book', () => {
     expect(rejected).toBe(5);
     expect(await seatsOf(event.id)).toBe(0);
     expect(await prisma.booking.count()).toBe(5);
+  });
+
+  it('allows more than ten tickets in one booking when the seats allow it', async () => {
+    const event = await makeEvent({ seatsAvailable: 100, price: 200 });
+
+    const res = await book(event.id, { tickets: 25 });
+
+    expect(res.status).toBe(201);
+    expect(res.body.booking).toMatchObject({ tickets: 25, totalPrice: 5000 });
+    expect(await seatsOf(event.id)).toBe(75);
+  });
+
+  it('handles a very large order total without overflowing', async () => {
+    const event = await makeEvent({ seatsAvailable: 5000, price: 1_000_000 });
+
+    const res = await book(event.id, { tickets: 5000 });
+
+    expect(res.status).toBe(201);
+    expect(res.body.booking.totalPrice).toBe(5_000_000_000);
+  });
+
+  it('rejects booking an event that an admin created with a past start time', async () => {
+    const admin = await createUserWithToken('ADMIN');
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', admin.auth)
+      .send({
+        code: 'OLD-1',
+        name: 'Old Show',
+        venue: 'Hall',
+        category: 'concert',
+        startsAt: daysFromNow(-1).toISOString(),
+        price: 100,
+        seatsAvailable: 10,
+      });
+    expect(created.status).toBe(201);
+
+    const res = await book(created.body.event.id, { tickets: 1 });
+
+    expect(res.status).toBe(400);
+    expect(await seatsOf(created.body.event.id)).toBe(10);
   });
 });

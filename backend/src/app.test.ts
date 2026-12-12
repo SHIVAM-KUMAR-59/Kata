@@ -40,3 +40,19 @@ it('does not allow other origins', async () => {
 
   expect(res.headers['access-control-allow-origin']).toBeUndefined();
 });
+
+it('sets security headers', async () => {
+  const res = await request(app).get('/api/health');
+
+  expect(res.headers['x-content-type-options']).toBe('nosniff');
+});
+
+it('returns 413 for an oversized request body', async () => {
+  const res = await request(app)
+    .post('/api/auth/login')
+    .set('Content-Type', 'application/json')
+    .send(JSON.stringify({ email: 'a@example.com', password: 'x'.repeat(200_000) }));
+
+  expect(res.status).toBe(413);
+  expect(res.body.error.message).toMatch(/too large/i);
+});

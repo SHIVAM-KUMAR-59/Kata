@@ -72,8 +72,16 @@ describe('POST /api/events', () => {
     expect(await prisma.event.count()).toBe(1);
   });
 
+  it('allows a start time in the past (such an event simply cannot be booked)', async () => {
+    const res = await request(app)
+      .post('/api/events')
+      .set('Authorization', admin.auth)
+      .send({ ...validEvent(), startsAt: daysFromNow(-1).toISOString() });
+
+    expect(res.status).toBe(201);
+  });
+
   it.each([
-    ['a start time in the past', { startsAt: daysFromNow(-1).toISOString() }],
     ['a negative price', { price: -5 }],
     ['a price with 3 decimals', { price: 10.123 }],
     ['negative seats', { seatsAvailable: -1 }],
@@ -168,6 +176,16 @@ describe('PUT /api/events/:id', () => {
     const event = await makeEvent();
     const res = await request(app).put(`/api/events/${event.id}`).set('Authorization', admin.auth).send({});
     expect(res.status).toBe(400);
+  });
+
+  it('allows moving the start time to the past', async () => {
+    const event = await makeEvent();
+    const res = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set('Authorization', admin.auth)
+      .send({ startsAt: daysFromNow(-3).toISOString() });
+
+    expect(res.status).toBe(200);
   });
 });
 
