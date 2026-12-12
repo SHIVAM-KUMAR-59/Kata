@@ -5,6 +5,7 @@ import type { User } from '../../generated/prisma/client.js';
 import { HttpError } from '../../lib/http-error.js';
 import { prisma } from '../../lib/prisma.js';
 import type { LoginInput, RegisterInput } from './auth.validation.js';
+import { prismaErrorCode } from '../../lib/prisma-errors.js';
 
 const BCRYPT_ROUNDS = 10;
 // Compared against when the email is unknown, so response time doesn't reveal which emails exist.
@@ -20,10 +21,6 @@ function toPublicUser(user: User): PublicUser {
     role: user.role,
     createdAt: user.createdAt,
   };
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
 }
 
 type ExpiresIn = NonNullable<SignOptions['expiresIn']>;
@@ -44,7 +41,7 @@ export async function registerUser(input: RegisterInput): Promise<PublicUser> {
     });
     return toPublicUser(user);
   } catch (error) {
-    if (isUniqueViolation(error)) {
+    if (prismaErrorCode(error) === 'P2002') {
       throw new HttpError(409, 'An account with this email already exists');
     }
     throw error;

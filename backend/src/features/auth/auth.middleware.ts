@@ -52,3 +52,9 @@ export function requireAdmin(request: Request, _response: Response, next: NextFu
   }
   next();
 }
+
+/** For controllers behind `authenticate`: returns the signed-in user or throws 401. */
+export function requireUser(request: Request): AuthUser {
+  if (!request.user) throw new HttpError(401, 'Authentication required');
+  return request.user;
+}

@@ -25,8 +25,6 @@ export const updateEventSchema = createEventSchema
   .partial()
   .refine((value) => Object.keys(value).length > 0, 'at least one field is required');
 
-export const idParamSchema = z.object({ id: z.string().min(1) });
-
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
