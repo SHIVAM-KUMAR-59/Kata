@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { jsonResponse, mockFetch } from '../test/fetch-mock.js';
+import { jsonResponse, mockFetch, requestsTo } from '../test/fetch-mock.js';
 import { renderApp, testUser } from '../test/render-app.js';
 
 async function fill(user: ReturnType<typeof renderApp>['user'], password = 'Password123') {
@@ -35,11 +35,11 @@ describe('RegisterPage', () => {
   });
 
   it('registers, signs in and lands on the home page', async () => {
-    const fetchMock = mockFetch((url) =>
-      url.endsWith('/auth/register')
-        ? jsonResponse({ user: testUser }, 201)
-        : jsonResponse({ token: 'jwt-token', user: testUser }),
-    );
+    const fetchMock = mockFetch((url) => {
+      if (url.endsWith('/auth/register')) return jsonResponse({ user: testUser }, 201);
+      if (url.endsWith('/auth/login')) return jsonResponse({ token: 'jwt-token', user: testUser });
+      return jsonResponse({ events: [] });
+    });
     const { user } = renderApp('/register');
 
     await fill(user);
@@ -47,7 +47,7 @@ describe('RegisterPage', () => {
 
     expect(await screen.findByRole('heading', { name: /welcome, asha/i })).toBeInTheDocument();
     expect(screen.getByText(/account created/i)).toBeInTheDocument();
-    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+    expect(requestsTo(fetchMock, /\/auth\//).map((request) => request.url)).toEqual([
       expect.stringMatching(/\/auth\/register$/),
       expect.stringMatching(/\/auth\/login$/),
     ]);

@@ -6,7 +6,7 @@ import {
   filtersFromParams,
   filtersToParams,
   validateFilters,
-} from './event-filters.js';
+} from './events-filter.js';
 
 describe('filtersFromParams', () => {
   it('reads every supported filter', () => {

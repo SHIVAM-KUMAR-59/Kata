@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { loadSession } from '../lib/session-storage.js';
-import { jsonResponse, lastRequest, mockFetch } from '../test/fetch-mock.js';
+import { jsonResponse, mockFetch, requestsTo } from '../test/fetch-mock.js';
 import { renderApp, signIn, testUser } from '../test/render-app.js';
 
 const loginResponse = { token: 'jwt-token', user: testUser };
@@ -34,17 +34,18 @@ describe('LoginPage', () => {
   });
 
   it('signs in, stores the session and lands on the home page', async () => {
-    const fetchMock = mockFetch(() => jsonResponse(loginResponse));
+    const fetchMock = mockFetch((url) =>
+      url.endsWith('/auth/login') ? jsonResponse(loginResponse) : jsonResponse({ events: [] }),
+    );
     const { user } = renderApp('/login');
 
     await fillAndSubmit(user);
 
     expect(await screen.findByRole('heading', { name: /welcome, asha/i })).toBeInTheDocument();
     expect(screen.getByText(/welcome back, asha/i)).toBeInTheDocument();
-    expect(lastRequest(fetchMock)).toMatchObject({
-      method: 'POST',
-      body: { email: 'asha@example.com', password: 'Password123' },
-    });
+    expect(requestsTo(fetchMock, /\/auth\/login$/)).toEqual([
+      expect.objectContaining({ method: 'POST', body: { email: 'asha@example.com', password: 'Password123' } }),
+    ]);
     expect(loadSession()?.token).toBe('jwt-token');
   });
 
