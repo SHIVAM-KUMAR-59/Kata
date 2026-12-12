@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, Info, X, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../../lib/cx.js';
 import { ToastContext, type ToastApi } from './ToastContext.js';
@@ -14,16 +14,52 @@ interface ToastData {
 const TOAST_DURATION_MS = 5000;
 const MAX_VISIBLE_TOASTS = 4;
 
-const kindStyles: Record<ToastKind, { icon: typeof Info; accent: string }> = {
-  success: { icon: CircleCheck, accent: 'border-white/20 text-white' },
-  error: { icon: CircleAlert, accent: 'border-rose-400/30 text-rose-300' },
-  info: { icon: Info, accent: 'border-white/10 text-neutral-300' },
+interface KindStyle {
+  icon: LucideIcon;
+  /** Short word shown above the message, so colour is never the only cue. */
+  title: string;
+  /** Border and the soft tinted glow on the left of the card. */
+  card: string;
+  /** Background and colour of the icon chip. */
+  chip: string;
+  titleText: string;
+  /** The accent bar on the left edge and the countdown bar. */
+  bar: string;
+}
+
+// Full class names are written out so Tailwind can find them.
+const KIND_STYLES: Record<ToastKind, KindStyle> = {
+  success: {
+    icon: CircleCheck,
+    title: 'Success',
+    card: 'border-emerald-400/25 from-emerald-500/15',
+    chip: 'bg-emerald-400/15 text-emerald-300',
+    titleText: 'text-emerald-300',
+    bar: 'bg-emerald-400',
+  },
+  error: {
+    icon: CircleAlert,
+    title: 'Error',
+    card: 'border-rose-400/30 from-rose-500/15',
+    chip: 'bg-rose-400/15 text-rose-300',
+    titleText: 'text-rose-300',
+    bar: 'bg-rose-400',
+  },
+  info: {
+    icon: Info,
+    title: 'Info',
+    card: 'border-sky-400/25 from-sky-500/15',
+    chip: 'bg-sky-400/15 text-sky-300',
+    titleText: 'text-sky-300',
+    bar: 'bg-sky-400',
+  },
 };
 
 function ToastCard({ toast, onDismiss }: { toast: ToastData; onDismiss: (id: number) => void }) {
   const [paused, setPaused] = useState(false);
   const remaining = useRef(TOAST_DURATION_MS);
-  const { icon: Icon, accent } = kindStyles[toast.kind];
+  const style = KIND_STYLES[toast.kind];
+  const Icon = style.icon;
   const dismiss = useCallback(() => onDismiss(toast.id), [onDismiss, toast.id]);
 
   // Count down while not paused. Pausing (hover or focus) keeps the time that is left.
@@ -40,18 +76,26 @@ function ToastCard({ toast, onDismiss }: { toast: ToastData; onDismiss: (id: num
   return (
     <div
       role={toast.kind === 'error' ? 'alert' : 'status'}
+      data-kind={toast.kind}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       className={cx(
-        'pointer-events-auto relative flex w-full animate-toast-in items-start gap-3 overflow-hidden rounded-2xl',
-        'border bg-ink-800/90 p-3.5 pr-2.5 shadow-2xl shadow-black/40 backdrop-blur-xl',
-        accent,
+        'pointer-events-auto relative flex w-full animate-toast-in items-start gap-3 overflow-hidden rounded-2xl border',
+        'bg-ink-800/95 bg-linear-to-r via-transparent to-transparent py-3.5 pl-5 pr-2.5',
+        'shadow-2xl shadow-black/50 backdrop-blur-xl',
+        style.card,
       )}
     >
-      <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-      <p className="flex-1 text-sm leading-snug text-slate-100">{toast.message}</p>
+      <span aria-hidden className={cx('absolute inset-y-0 left-0 w-1', style.bar)} />
+      <span aria-hidden className={cx('grid h-8 w-8 shrink-0 place-items-center rounded-xl', style.chip)}>
+        <Icon className="h-[18px] w-[18px]" />
+      </span>
+      <div className="min-w-0 flex-1 pt-0.5">
+        <p className={cx('text-[11px] font-semibold uppercase tracking-wider', style.titleText)}>{style.title}</p>
+        <p className="mt-0.5 text-sm leading-snug text-slate-100">{toast.message}</p>
+      </div>
       <button
         type="button"
         onClick={dismiss}
@@ -62,7 +106,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastData; onDismiss: (id: num
       </button>
       <span
         aria-hidden
-        className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-current opacity-60"
+        className={cx('absolute inset-x-0 bottom-0 h-0.5 origin-left opacity-70', style.bar)}
         style={{
           animation: `toast-progress ${TOAST_DURATION_MS}ms linear forwards`,
           animationPlayState: paused ? 'paused' : 'running',
@@ -91,9 +135,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const api = useMemo<ToastApi>(
     () => ({
-      success: (message) => push('success', message),
-      error: (message) => push('error', message),
-      info: (message) => push('info', message),
+      success: (message: string) => push('success', message),
+      error: (message: string) => push('error', message),
+      info: (message: string) => push('info', message),
     }),
     [push],
   );
