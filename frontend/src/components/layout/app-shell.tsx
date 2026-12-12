@@ -15,7 +15,7 @@ function NavItem({ to, children }: { to: string; children: ReactNode }) {
       end
       className={({ isActive }) =>
         cx(
-          'rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition active:scale-95',
+          'rounded-lg px-2.5 py-2 text-sm font-medium whitespace-nowrap transition active:scale-95 sm:px-3',
           isActive ? 'bg-white/10 text-white' : 'text-neutral-400 hover:bg-white/5 hover:text-white',
         )
       }
@@ -58,7 +58,8 @@ export function AppShell() {
               <>
                 <NavItem to="/">Events</NavItem>
                 <NavItem to="/bookings">My bookings</NavItem>
-                <div className="ml-1 flex items-center gap-2">
+                {user.role === 'ADMIN' && <NavItem to="/admin/events">Manage events</NavItem>}
+                <div className="ml-1 hidden items-center gap-2 sm:flex">
                   <span
                     aria-hidden
                     className="grid h-8 w-8 place-items-center rounded-full bg-white text-xs font-semibold text-ink-950"

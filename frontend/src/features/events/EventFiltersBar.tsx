@@ -5,8 +5,7 @@ import { TextField } from '../../components/ui/TextField.js';
 import { cx } from '../../lib/cx.js';
 import { capitalize } from '../../lib/format.js';
 import { activeFilterCount, type EventFilters, type FilterErrors, type FilterField } from './events-filter.js';
-
-const KNOWN_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
+import { EVENT_CATEGORIES as KNOWN_CATEGORIES } from './categories.js';
 
 interface EventFiltersBarProps {
   filters: EventFilters;

@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from './auth-context.js';
+import { AdminOnlyPage } from '../../pages/admin-only-page.js';
 
 /** Only signed-in users may see the nested routes. Remembers where they were headed. */
 export function RequireAuth() {
@@ -24,5 +25,13 @@ export function PublicOnly() {
   const location = useLocation();
 
   if (user) return <Navigate to={redirectTarget(location.state)} replace />;
+  return <Outlet />;
+}
+
+/** Inside RequireAuth. Signed-in users who are not admins see an explanation instead of the page. */
+export function RequireAdmin() {
+  const { user } = useAuth();
+
+  if (user?.role !== 'ADMIN') return <AdminOnlyPage />;
   return <Outlet />;
 }

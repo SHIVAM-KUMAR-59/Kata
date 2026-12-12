@@ -8,7 +8,7 @@ import {
   toLocalInputValue,
   validateEventForm,
   type EventFormValues,
-} from './event-form.js';
+} from './event-form';
 
 const NOW = Date.parse('2027-03-01T12:00:00Z');
 const localAt = (offsetMs: number) => toLocalInputValue(new Date(NOW + offsetMs).toISOString());

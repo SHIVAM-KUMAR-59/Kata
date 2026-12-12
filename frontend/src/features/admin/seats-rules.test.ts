@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateSeatsToAdd } from './seats-rules.js';
+import { validateSeatsToAdd } from './seats-rules';
 
 describe('validateSeatsToAdd', () => {
   it('accepts whole numbers from 1 to 10000', () => {

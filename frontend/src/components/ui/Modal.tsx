@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { cx } from '../../lib/cx.js';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -11,6 +12,8 @@ function focusableIn(container: HTMLElement): HTMLElement[] {
 
 interface ModalProps {
   title: string;
+  /** `lg` is wider on larger screens (for forms). */
+  size?: 'md' | 'lg';
   description?: string;
   onClose: () => void;
   /** When false, Escape, the backdrop and the close button do nothing (for example while saving). */
@@ -23,7 +26,7 @@ interface ModalProps {
  * locks page scrolling, and gives focus back to whatever opened it.
  * Mount it only while open (`{open && <Modal ...>}`).
  */
-export function Modal({ title, description, onClose, dismissible = true, children }: ModalProps) {
+export function Modal({ title, description, onClose, dismissible = true, size = 'md', children }: ModalProps) {
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -119,7 +122,10 @@ export function Modal({ title, description, onClose, dismissible = true, childre
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className="relative max-h-[90dvh] w-full animate-fade-up overflow-y-auto rounded-t-3xl border border-white/10 bg-ink-900 p-6 shadow-2xl shadow-black/60 outline-none sm:max-w-md sm:rounded-3xl"
+        className={cx(
+          'relative max-h-[90dvh] w-full animate-fade-up overflow-y-auto rounded-t-3xl border border-white/10 bg-ink-900 p-6 shadow-2xl shadow-black/60 outline-none sm:rounded-3xl',
+          size === 'lg' ? 'sm:max-w-xl' : 'sm:max-w-md',
+        )}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
