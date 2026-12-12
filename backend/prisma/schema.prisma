@@ -49,7 +49,7 @@ model Booking {
   userId      String
   eventId     String
   tickets     Int
-  totalPrice  Decimal       @db.Decimal(10, 2)
+  totalPrice  Decimal       @db.Decimal(15, 2)
   status      BookingStatus @default(CONFIRMED)
   bookedAt    DateTime      @default(now())
   cancelledAt DateTime?
