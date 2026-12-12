@@ -1,3 +1,4 @@
+![Image](docs/screenshots/image.png)
 # Encore: Event Ticket Booking System
 
 Encore lets people browse upcoming events, book tickets and manage their bookings, while admins create and maintain events. It is a full-stack TypeScript project (Express, Prisma and PostgreSQL on the backend, React and Tailwind on the frontend) built test-first for the Incubyte TDD kata.
@@ -5,7 +6,6 @@ Encore lets people browse upcoming events, book tickets and manage their booking
 ## Contents
 
 - [Overview](#overview)
-- [Screenshots](#screenshots)
 - [Tech stack](#tech-stack)
 - [Repository structure](#repository-structure)
 - [Getting started](#getting-started)
@@ -41,16 +41,6 @@ Encore lets people browse upcoming events, book tickets and manage their booking
 - Money is stored as `Decimal`, and every booking keeps the price paid at booking time.
 - Every async action has loading, error and recovery states: skeletons, toasts, inline field errors and full failure screens with a retry button.
 - Keyboard accessible, with focus management in dialogs and support for reduced motion.
-
-## Screenshots
-
-| | |
-|---|---|
-| ![Login](docs/screenshots/login.png) **Login** | ![Dashboard](docs/screenshots/dashboard.png) **Events dashboard** |
-| ![Search and filters](docs/screenshots/search-filters.png) **Search and filters** | ![Book dialog](docs/screenshots/book-dialog.png) **Booking dialog** |
-| ![My bookings](docs/screenshots/my-bookings.png) **My bookings** | ![Cancel dialog](docs/screenshots/cancel-dialog.png) **Cancel confirmation** |
-| ![Admin events](docs/screenshots/admin-events.png) **Manage events (admin)** | ![Event form](docs/screenshots/admin-event-form.png) **Event form (admin)** |
-| ![Error state](docs/screenshots/dashboard-error.png) **Failure screen with retry** | ![Mobile](docs/screenshots/mobile-dashboard.png) **Mobile layout** |
 
 ## Tech stack
 
@@ -248,7 +238,6 @@ I was transparent about AI use throughout: every commit made with AI help carrie
 | Tool | Used for |
 |---|---|
 | **Claude** (Anthropic, claude.ai chat) | The main pair-programming partner: planning, writing tests before code, implementation, debugging, refactoring and documentation |
-| **[NAME THE SCAFFOLDING TOOL]** | **[Fill in.]** Generated the initial monorepo scaffold (pnpm workspace, Express app with a health endpoint, error handling, environment validation, Prisma setup, React and Tailwind shell) before the TDD work began |
 
 ### How I used them
 
