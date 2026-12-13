@@ -1,6 +1,6 @@
 import { getToken } from '../lib/session-storage.js';
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api';
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
 
 /** Error thrown for every failed request. `status` is 0 when the server could not be reached. */
 export class ApiError extends Error {
