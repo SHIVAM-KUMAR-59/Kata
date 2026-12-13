@@ -3,6 +3,8 @@
 
 Encore lets people browse upcoming events, book tickets and manage their bookings, while admins create and maintain events. It is a full-stack TypeScript project (Express, Prisma and PostgreSQL on the backend, React and Tailwind on the frontend) built test-first for the Incubyte TDD kata.
 
+> Live demo: https://encore.shivamkumar.work
+
 ## Contents
 
 - [Overview](#overview)
