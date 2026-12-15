@@ -47,6 +47,16 @@ export interface BookingRecord {
   cancelledAt: string | null;
 }
 
+export interface TicketHoldRecord {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  expiresAt: string;
+  createdAt: string;
+  event?: EventSummary;
+}
+
 /** The parts of an event shown on a booking. */
 export type EventSummary = Pick<EventItem, 'id' | 'code' | 'name' | 'venue' | 'category' | 'startsAt'>;
 

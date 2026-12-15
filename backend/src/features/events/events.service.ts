@@ -3,6 +3,7 @@ import { HttpError } from '../../lib/http-error.js';
 import { prisma } from '../../lib/prisma.js';
 import { prismaErrorCode } from '../../lib/prisma-errors.js';
 import type { CreateEventInput, UpdateEventInput, SearchEventsInput } from './events.validation.js';
+import { expireAllTicketHolds } from '../bookings/bookings.service.js';
 
 /** Public shape of an event. Converts the Decimal price to a plain number. */
 export function toEventDto(event: Event) {
@@ -32,6 +33,7 @@ export async function createEvent(input: CreateEventInput): Promise<EventDto> {
 
 /** Upcoming events matching every supplied filter, soonest first. */
 export async function searchUpcomingEvents(filters: SearchEventsInput): Promise<EventDto[]> {
+  await expireAllTicketHolds();
   const { name, venue, category, from, to, minPrice, maxPrice } = filters;
 
   const where: Prisma.EventWhereInput = {

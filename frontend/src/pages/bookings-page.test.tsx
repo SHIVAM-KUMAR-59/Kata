@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { BookingSummary, EventSummary } from '../api/types.js';
+import type { BookingSummary, EventSummary, TicketHoldRecord } from '../api/types.js';
 import { jsonResponse, mockFetch, requestsTo } from '../test/fetch-mock.js';
 import { renderApp, signIn } from '../test/render-app.js';
 
@@ -34,6 +34,7 @@ function makeBooking({ event, ...overrides }: BookingOverrides = {}): BookingSum
 
 interface ServerState {
   bookings: BookingSummary[];
+  holds?: TicketHoldRecord[];
 }
 
 /**
@@ -43,6 +44,14 @@ interface ServerState {
 function serve(state: ServerState, onCancel?: () => Response | Promise<Response>) {
   return mockFetch((url, init) => {
     const { pathname } = new URL(url);
+    if (pathname.endsWith('/bookings/holds')) return jsonResponse({ holds: state.holds ?? [] });
+    const holdAction = /\/bookings\/holds\/([^/]+)\/(book|release)$/.exec(pathname);
+    if (init.method === 'POST' && holdAction) {
+      const hold = state.holds?.find((item) => item.id === holdAction[1]);
+      state.holds = (state.holds ?? []).filter((item) => item.id !== holdAction[1]);
+      if (holdAction[2] === 'book') return jsonResponse({ booking: makeBooking({ tickets: hold?.tickets ?? 1 }) }, 201);
+      return jsonResponse({ hold });
+    }
     const cancelMatch = /\/bookings\/([^/]+)\/cancel$/.exec(pathname);
     if (init.method === 'POST' && cancelMatch) {
       if (onCancel) return onCancel();
@@ -71,6 +80,35 @@ async function openCancel(user: User, name = 'Rock Night') {
 beforeEach(() => signIn());
 
 describe('MyBookingsPage', () => {
+  it('shows active held tickets on the bookings page with book and release controls', async () => {
+    serve({
+      bookings: [],
+      holds: [
+        {
+          id: 'h1',
+          userId: 'user-1',
+          eventId: 'e1',
+          tickets: 3,
+          expiresAt: new Date(Date.now() + 600_000).toISOString(),
+          createdAt: new Date().toISOString(),
+          event: {
+            id: 'e1',
+            code: 'ROCK-1',
+            name: 'Rock Night',
+            venue: 'City Arena',
+            category: 'concert',
+            startsAt: new Date(Date.now() + 7 * DAY).toISOString(),
+          },
+        },
+      ],
+    });
+    renderApp('/bookings');
+
+    expect(await screen.findByText('3 tickets on hold')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Book held tickets' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Release hold' })).toBeEnabled();
+  });
+
   it('lists a booking with its details', async () => {
     serve({ bookings: [makeBooking()] });
     renderApp('/bookings');
@@ -88,10 +126,11 @@ describe('MyBookingsPage', () => {
   it('shows a loading skeleton, then the bookings', async () => {
     let release!: (response: Response) => void;
     mockFetch(
-      () =>
-        new Promise<Response>((resolve) => {
-          release = resolve;
-        }),
+      (url) => url.endsWith('/bookings/holds')
+        ? jsonResponse({ holds: [] })
+        : new Promise<Response>((resolve) => {
+            release = resolve;
+          }),
     );
     renderApp('/bookings');
 
@@ -174,10 +213,12 @@ describe('MyBookingsPage', () => {
 
   it('shows a failure screen with the server message and recovers on retry', async () => {
     let calls = 0;
-    mockFetch(() =>
-      ++calls === 1
-        ? jsonResponse({ error: { message: 'Database is down' } }, 500)
-        : jsonResponse({ bookings: [makeBooking()] }),
+    mockFetch((url) =>
+      url.endsWith('/bookings/holds')
+        ? jsonResponse({ holds: [] })
+        : ++calls === 1
+          ? jsonResponse({ error: { message: 'Database is down' } }, 500)
+          : jsonResponse({ bookings: [makeBooking()] }),
     );
     const { user } = renderApp('/bookings');
 
@@ -206,10 +247,12 @@ describe('MyBookingsPage', () => {
 
   it('keeps showing the bookings and toasts when a refresh fails', async () => {
     let calls = 0;
-    mockFetch(() =>
-      calls++ === 0
-        ? jsonResponse({ bookings: [makeBooking()] })
-        : jsonResponse({ error: { message: 'Server error' } }, 500),
+    mockFetch((url) =>
+      url.endsWith('/bookings/holds')
+        ? jsonResponse({ holds: [] })
+        : calls++ === 0
+          ? jsonResponse({ bookings: [makeBooking()] })
+          : jsonResponse({ error: { message: 'Server error' } }, 500),
     );
     const { user } = renderApp('/bookings');
     await card('Rock Night');

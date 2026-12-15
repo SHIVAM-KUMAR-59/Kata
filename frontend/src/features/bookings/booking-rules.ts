@@ -1,5 +1,5 @@
-/** Checkout convenience limit for the web app. The API itself only requires "no more than the seats available". */
-export const MAX_TICKETS_PER_BOOKING = 10;
+/** Maximum tickets a user may book for one event. */
+export const MAX_TICKETS_PER_BOOKING = 5;
 
 /** The most tickets one booking can take given the seats left (0 when sold out). */
 export function maxTicketsFor(seatsAvailable: number): number {

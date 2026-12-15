@@ -32,8 +32,26 @@ function bookingResponse(tickets: number, price = 1499.5): Response {
  * succeeds and takes the seats, so the refreshed list shows the new count.
  */
 function serve(state: ServerState, onBook?: (tickets: number) => Response | Promise<Response>) {
+  const holds: { id: string; eventId: string; tickets: number; expiresAt: string }[] = [];
   return mockFetch((url, init) => {
     const { pathname } = new URL(url);
+    if (init.method === 'POST' && pathname.endsWith('/events/e1/hold')) {
+      const { tickets } = JSON.parse(String(init.body)) as { tickets: number };
+      const hold = { id: 'h1', eventId: 'e1', tickets, expiresAt: new Date(Date.now() + 600_000).toISOString() };
+      holds.push(hold);
+      state.events = state.events.map((event) => ({ ...event, seatsAvailable: event.seatsAvailable - tickets }));
+      return jsonResponse({ hold }, 201);
+    }
+    if (pathname.endsWith('/bookings/holds') && init.method !== 'POST') return jsonResponse({ holds });
+    if (init.method === 'POST' && pathname.endsWith('/bookings/holds/h1/release')) {
+      const hold = holds.pop();
+      if (hold) state.events = state.events.map((event) => ({ ...event, seatsAvailable: event.seatsAvailable + hold.tickets }));
+      return jsonResponse({ hold });
+    }
+    if (init.method === 'POST' && pathname.endsWith('/bookings/holds/h1/book')) {
+      const hold = holds.pop();
+      return bookingResponse(hold?.tickets ?? 1);
+    }
     if (init.method === 'POST' && pathname.endsWith('/events/e1/book')) {
       const { tickets } = JSON.parse(String(init.body)) as { tickets: number };
       if (onBook) return onBook(tickets);
@@ -91,17 +109,17 @@ describe('booking dialog', () => {
     expect(totalOf(dialog)).toHaveTextContent(/₹\s?1,499\.50/);
   });
 
-  it('keeps the ticket count between 1 and 10', async () => {
+  it('keeps the ticket count between 1 and 5', async () => {
     serve({ events: [makeEvent()] });
     const { user } = renderApp('/');
     const dialog = await openDialog(user);
     expect(within(dialog).getByRole('button', { name: 'Decrease tickets' })).toBeDisabled();
 
-    await pick(user, dialog, 10);
+    await pick(user, dialog, 5);
 
-    expect(spinbuttonOf(dialog)).toHaveAttribute('aria-valuenow', '10');
+    expect(spinbuttonOf(dialog)).toHaveAttribute('aria-valuenow', '5');
     expect(within(dialog).getByRole('button', { name: 'Increase tickets' })).toBeDisabled();
-    expect(within(dialog).getByText('Up to 10 per booking')).toBeInTheDocument();
+    expect(within(dialog).getByText('Up to 5 per booking')).toBeInTheDocument();
   });
 
   it('never offers more tickets than there are seats left', async () => {
@@ -130,7 +148,7 @@ describe('booking dialog', () => {
     expect(spin).toHaveAttribute('aria-valuenow', '2');
 
     await user.keyboard('{End}');
-    expect(spin).toHaveAttribute('aria-valuenow', '10');
+    expect(spin).toHaveAttribute('aria-valuenow', '5');
 
     await user.keyboard('{Home}');
     expect(spin).toHaveAttribute('aria-valuenow', '1');
@@ -154,6 +172,46 @@ describe('booking dialog', () => {
         headers: expect.objectContaining({ Authorization: 'Bearer test-token' }),
       }),
     ]);
+  });
+
+  it('holds the selected seats and offers to book or release the hold', async () => {
+    const fetchMock = serve({ events: [makeEvent()] });
+    const { user } = renderApp('/');
+    const dialog = await openDialog(user);
+    await pick(user, dialog, 2);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Hold tickets' }));
+
+    expect(await within(dialog).findByText(/2 tickets held/i)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Book held tickets' })).toBeEnabled();
+    expect(within(dialog).getByRole('button', { name: 'Release hold' })).toBeEnabled();
+    expect(requestsTo(fetchMock, /\/events\/e1\/hold$/)).toEqual([
+      expect.objectContaining({ method: 'POST', body: { tickets: 2 } }),
+    ]);
+  });
+
+  it('lets the user release their hold and makes the seats available again', async () => {
+    serve({ events: [makeEvent()] });
+    const { user } = renderApp('/');
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Hold tickets' }));
+    await within(dialog).findByText(/1 ticket held/i);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Release hold' }));
+
+    expect(await within(dialog).findByRole('button', { name: 'Hold tickets' })).toBeEnabled();
+  });
+
+  it('books held tickets without asking the user to select them again', async () => {
+    serve({ events: [makeEvent()] });
+    const { user } = renderApp('/');
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Hold tickets' }));
+    await within(dialog).findByText(/1 ticket held/i);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Book held tickets' }));
+
+    expect(await screen.findByText(/booked 1 ticket for rock night/i)).toBeInTheDocument();
   });
 
   it('shows a busy state and blocks dismissal while the booking is in flight', async () => {

@@ -13,6 +13,7 @@ import { useBookings } from '../features/bookings/use-bookings.js';
 import { useNow } from '../hooks/use-now.js';
 import { getErrorMessage } from '../lib/errors.js';
 import { useDocumentTitle } from '../hooks/use-document-title.js';
+import { TicketHoldsPanel } from '../features/bookings/TicketHoldsPanel.js';
 
 export function BookingsPage() {
   useDocumentTitle('My bookings');
@@ -83,7 +84,10 @@ export function BookingsPage() {
         )}
       </header>
 
-      <div className="mt-8">{content}</div>
+      <div className="mt-8">
+        {data && <TicketHoldsPanel />}
+        {content}
+      </div>
 
       {selected && (
         <CancelBookingDialog

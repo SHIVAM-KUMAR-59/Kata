@@ -62,6 +62,57 @@ describe('POST /api/events/:id/book', () => {
     expect(await seatsOf(event.id)).toBe(0);
   });
 
+  it('allows a user to book exactly five tickets for an event', async () => {
+    const event = await makeEvent({ seatsAvailable: 10 });
+
+    const res = await book(event.id, { tickets: 5 });
+
+    expect(res.status).toBe(201);
+    expect(await seatsOf(event.id)).toBe(5);
+  });
+
+  it('rejects a single booking of more than five tickets', async () => {
+    const event = await makeEvent({ seatsAvailable: 10 });
+
+    const res = await book(event.id, { tickets: 6 });
+
+    expect(res.status).toBe(400);
+    expect(await seatsOf(event.id)).toBe(10);
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
+  it('limits the combined confirmed bookings for a user and event to five tickets', async () => {
+    const event = await makeEvent({ seatsAvailable: 10 });
+    expect((await book(event.id, { tickets: 3 })).status).toBe(201);
+
+    const res = await book(event.id, { tickets: 3 });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.message).toMatch(/5 tickets/i);
+    expect(await seatsOf(event.id)).toBe(7);
+    expect(await prisma.booking.aggregate({ _sum: { tickets: true } })).toMatchObject({ _sum: { tickets: 3 } });
+  });
+
+  it('does not count cancelled bookings toward the five-ticket limit', async () => {
+    const event = await makeEvent({ seatsAvailable: 10 });
+    const first = await book(event.id, { tickets: 3 });
+    await request(app).post(`/api/bookings/${first.body.booking.id}/cancel`).set('Authorization', user.auth);
+
+    const res = await book(event.id, { tickets: 5 });
+
+    expect(res.status).toBe(201);
+  });
+
+  it('applies the five-ticket limit separately to each event and user', async () => {
+    const event = await makeEvent({ seatsAvailable: 20 });
+    const otherEvent = await makeEvent({ seatsAvailable: 20 });
+    expect((await book(event.id, { tickets: 5 })).status).toBe(201);
+    expect((await book(otherEvent.id, { tickets: 5 })).status).toBe(201);
+    const otherUser = await createUserWithToken('USER', 'second-user@example.com');
+
+    expect((await book(event.id, { tickets: 5, }, otherUser.auth)).status).toBe(201);
+  });
+
   it('keeps the price paid even if the event price changes later', async () => {
     const event = await makeEvent({ price: 200 });
     const res = await book(event.id, { tickets: 2 });
@@ -133,23 +184,22 @@ describe('POST /api/events/:id/book', () => {
     expect(await prisma.booking.count()).toBe(5);
   });
 
-  it('allows more than ten tickets in one booking when the seats allow it', async () => {
+  it('rejects more than five tickets in one booking', async () => {
     const event = await makeEvent({ seatsAvailable: 100, price: 200 });
 
     const res = await book(event.id, { tickets: 25 });
 
-    expect(res.status).toBe(201);
-    expect(res.body.booking).toMatchObject({ tickets: 25, totalPrice: 5000 });
-    expect(await seatsOf(event.id)).toBe(75);
+    expect(res.status).toBe(400);
+    expect(await seatsOf(event.id)).toBe(100);
   });
 
-  it('handles a very large order total without overflowing', async () => {
-    const event = await makeEvent({ seatsAvailable: 5000, price: 1_000_000 });
+  it('handles a large order total without overflowing within the five-ticket limit', async () => {
+    const event = await makeEvent({ seatsAvailable: 5, price: 1_000_000 });
 
-    const res = await book(event.id, { tickets: 5000 });
+    const res = await book(event.id, { tickets: 5 });
 
     expect(res.status).toBe(201);
-    expect(res.body.booking.totalPrice).toBe(5_000_000_000);
+    expect(res.body.booking.totalPrice).toBe(5_000_000);
   });
 
   it('rejects booking an event that an admin created with a past start time', async () => {

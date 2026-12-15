@@ -25,6 +25,7 @@ model User {
   role         Role      @default(USER)
   createdAt    DateTime  @default(now())
   bookings     Booking[]
+  ticketHolds  TicketHold[]
 }
 
 model Event {
@@ -39,6 +40,7 @@ model Event {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   bookings       Booking[]
+  ticketHolds    TicketHold[]
 
   @@index([startsAt])
   @@index([category])
@@ -58,4 +60,18 @@ model Booking {
 
   @@index([userId])
   @@index([eventId])
+}
+
+model TicketHold {
+  id        String   @id @default(uuid())
+  userId    String
+  eventId   String
+  tickets   Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([userId, eventId, expiresAt])
+  @@index([eventId, expiresAt])
 }
