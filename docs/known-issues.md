@@ -9,7 +9,7 @@ Issues identified during the final review. They are intentional scope limits for
 | ISSUE-001 | An event that has ever had a booking can never be deleted | Backend rules, admin UI | Medium | Open, fix planned for production |
 | ISSUE-002 | The admin list shows only upcoming events | Backend API, admin UI | Medium | Open, fix planned for production |
 | ISSUE-003 | Session token is stored in `localStorage` | Frontend security | Medium | Open |
-| ISSUE-004 | okens cannot be revoked before they expire | Backend security | Medium | Open |
+| ISSUE-004 | tokens cannot be revoked before they expire | Backend security | Medium | Open |
 | ISSUE-005 | No rate limiting on login and registration | Backend security | Medium | Open |
 | ISSUE-006 | Lists are not paginated | Backend API, frontend | Low | Open |
 | ISSUE-007 | One allowed CORS origin | Backend config | Low | Open |
